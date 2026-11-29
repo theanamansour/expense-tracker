@@ -1,0 +1,24 @@
+{% comment %}
+Shows every field of a form with its label, help text and errors.
+Used by the login, register, add expense and edit expense pages.
+{% endcomment %}
+{% if form.non_field_errors %}
+<div class="alert alert-danger">
+    {% for error in form.non_field_errors %}
+        <div><i class="fas fa-circle-exclamation"></i> {{ error }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% for field in form %}
+<div class="mb-3">
+    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+    {{ field }}
+    {% if field.help_text %}
+        <div class="form-text">{{ field.help_text|safe }}</div>
+    {% endif %}
+    {% for error in field.errors %}
+        <div class="invalid-feedback d-block">{{ error }}</div>
+    {% endfor %}
+</div>
+{% endfor %}

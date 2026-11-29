@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load money %}
+
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="page-title">Profile</h1>
+        <p class="lead text-muted">Your account details</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center p-4">
+                <div class="avatar mb-3">{{ user.username|first|upper }}</div>
+                <h4 class="card-title">{{ user.username }}</h4>
+                <p class="text-muted mb-0">{{ user.email }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="fas fa-id-card"></i> Account Details
+            </div>
+            <div class="card-body">
+                <table class="table mb-0">
+                    <tr>
+                        <th>Username</th>
+                        <td>{{ user.username }}</td>
+                    </tr>
+                    <tr>
+                        <th>Email</th>
+                        <td>{{ user.email }}</td>
+                    </tr>
+                    <tr>
+                        <th>Date Joined</th>
+                        <td>{{ user.date_joined|date:"F j, Y" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Number of Expenses</th>
+                        <td>{{ expense_count }}</td>
+                    </tr>
+                    <tr>
+                        <th>Total Spent</th>
+                        <td>{{ total_spent|money }}</td>
+                    </tr>
+                    {% if upcoming_total %}
+                    <tr>
+                        <th>Upcoming</th>
+                        <td>{{ upcoming_total|money }} <span class="text-muted small">(not counted until the date comes)</span></td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

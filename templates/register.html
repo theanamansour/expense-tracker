@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card">
+            <div class="card-body p-4">
+                <div class="icon-circle mx-auto mb-3"><i class="fas fa-user-plus"></i></div>
+                <h2 class="card-title text-center page-title">Register</h2>
+                <p class="text-center text-muted mb-4">Create an account to start tracking your expenses.</p>
+
+                <form method="POST" id="register-form" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                            <div><i class="fas fa-circle-exclamation"></i> {{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.name == 'password1' %}
+                            <!-- the password rules, ticked live while typing -->
+                            <div class="form-text" id="password-rules">{{ field.help_text|safe }}</div>
+                        {% elif field.help_text %}
+                            <div class="form-text">{{ field.help_text|safe }}</div>
+                        {% endif %}
+                        <!-- errors (from the server, or from the live checks below) -->
+                        <div id="feedback-{{ field.name }}">
+                            {% for error in field.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-user-plus"></i> Register
+                        </button>
+                    </div>
+                </form>
+
+                <p class="text-center mt-4 mb-0">Already have an account? <a href="{% url 'login' %}">Login</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Live checks, so mistakes show up while filling the form and not only after pressing Register.
+    // The checks are done by the server with the same rules as the real form (see views.py).
+    const form = document.getElementById('register-form');
+    const usernameInput = document.getElementById('id_username');
+    const emailInput = document.getElementById('id_email');
+    const password1Input = document.getElementById('id_password1');
+    const password2Input = document.getElementById('id_password2');
+
+    function showResult(input, errors, okMessage) {
+        // shows red errors under the field, or a green message if everything is fine
+        const feedback = document.getElementById('feedback-' + input.name);
+        feedback.innerHTML = '';
+        if (errors.length > 0) {
+            input.classList.add('is-invalid');
+            input.classList.remove('is-valid');
+            for (const error of errors) {
+                const div = document.createElement('div');
+                div.className = 'invalid-feedback d-block';
+                div.textContent = error;
+                feedback.appendChild(div);
+            }
+        } else {
+            input.classList.remove('is-invalid');
+            input.classList.add('is-valid');
+            if (okMessage) {
+                const div = document.createElement('div');
+                div.className = 'valid-feedback d-block';
+                div.textContent = okMessage;
+                feedback.appendChild(div);
+            }
+        }
+    }
+
+    function clearResult(input) {
+        input.classList.remove('is-invalid', 'is-valid');
+        document.getElementById('feedback-' + input.name).innerHTML = '';
+    }
+
+    // 1. username and email: checked as soon as the user leaves the field
+    async function checkField(input, okMessage) {
+        if (input.value.trim() === '') {
+            clearResult(input);
+            return;
+        }
+        const data = new FormData(form);  // includes the CSRF token
+        data.append('field', input.name);
+        const response = await fetch("{% url 'check_register_field' %}", {method: 'POST', body: data});
+        const result = await response.json();
+        showResult(input, result.errors, okMessage);
+    }
+
+    usernameInput.addEventListener('blur', function () {
+        checkField(usernameInput, 'This username is available.');
+    });
+    emailInput.addEventListener('blur', function () {
+        checkField(emailInput, '');
+    });
+
+    // 2. password: each rule gets a tick or a cross while typing
+    let passwordTimer = null;
+
+    async function checkPassword() {
+        const rulesBox = document.getElementById('password-rules');
+        const data = new FormData(form);
+        const response = await fetch("{% url 'check_password' %}", {method: 'POST', body: data});
+        const result = await response.json();
+
+        const list = document.createElement('ul');
+        list.className = 'password-rules';
+        let allPassed = true;
+        for (const rule of result.rules) {
+            const item = document.createElement('li');
+            if (password1Input.value === '') {
+                item.innerHTML = '<i class="fas fa-circle"></i> ';  // nothing typed yet
+            } else if (rule.passed) {
+                item.className = 'passed';
+                item.innerHTML = '<i class="fas fa-check"></i> ';
+            } else {
+                item.className = 'failed';
+                item.innerHTML = '<i class="fas fa-xmark"></i> ';
+                allPassed = false;
+            }
+            item.append(rule.text);
+            list.appendChild(item);
+        }
+        rulesBox.innerHTML = '';
+        rulesBox.appendChild(list);
+
+        if (password1Input.value === '') {
+            clearResult(password1Input);
+        } else if (allPassed) {
+            showResult(password1Input, [], 'Strong enough!');
+        } else {
+            password1Input.classList.add('is-invalid');
+            password1Input.classList.remove('is-valid');
+            document.getElementById('feedback-password1').innerHTML = '';
+        }
+    }
+
+    function checkPasswordSoon() {
+        // waits until the user stops typing for a moment, instead of checking on every key
+        clearTimeout(passwordTimer);
+        passwordTimer = setTimeout(checkPassword, 300);
+    }
+
+    password1Input.addEventListener('input', checkPasswordSoon);
+    // the password can't be too similar to the username or email, so check again if they change
+    usernameInput.addEventListener('change', checkPasswordSoon);
+    emailInput.addEventListener('change', checkPasswordSoon);
+
+    // 3. password confirmation: checked while typing, directly in the browser
+    function checkPasswordsMatch() {
+        if (password2Input.value === '') {
+            clearResult(password2Input);
+        } else if (password2Input.value === password1Input.value) {
+            showResult(password2Input, [], 'Passwords match.');
+        } else {
+            showResult(password2Input, ["The two passwords don't match."], '');
+        }
+    }
+
+    password2Input.addEventListener('input', checkPasswordsMatch);
+    password1Input.addEventListener('input', function () {
+        if (password2Input.value !== '') {
+            checkPasswordsMatch();
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,21 @@
+<script>
+    // the example in the Description box changes with the chosen category
+    const descriptionExamples = {
+        '': 'e.g. Gift',
+        'Food': 'e.g. Lunch',
+        'Transport': 'e.g. Taxi to campus',
+        'Bills': 'e.g. Rent',
+        'Shopping': 'e.g. Clothes',
+        'Entertainment': 'e.g. Cinema tickets',
+        'Other': 'e.g. Gift',
+    };
+    const categorySelect = document.getElementById('id_category');
+    const descriptionInput = document.getElementById('id_description');
+
+    function updateDescriptionExample() {
+        descriptionInput.placeholder = descriptionExamples[categorySelect.value] || 'e.g. Gift';
+    }
+
+    categorySelect.addEventListener('change', updateDescriptionExample);
+    updateDescriptionExample();
+</script>
