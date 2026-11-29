@@ -25,9 +25,7 @@
                 <div>
                     <div class="text-muted">Total Spending This Month ({{ today|date:"F Y" }})</div>
                     <div class="fs-2 fw-bold">{{ month_total|money }}</div>
-                    {% if month_upcoming_total %}
-                    <div class="text-muted small"><i class="fas fa-clock"></i> + {{ month_upcoming_total|money }} upcoming this month</div>
-                    {% endif %}
+
                 </div>
             </div>
         </div>
@@ -39,9 +37,7 @@
                 <div>
                     <div class="text-muted">Total Spending (All Time)</div>
                     <div class="fs-2 fw-bold">{{ all_time_total|money }}</div>
-                    {% if upcoming_total %}
-                    <div class="text-muted small"><i class="fas fa-clock"></i> + {{ upcoming_total|money }} upcoming</div>
-                    {% endif %}
+
                 </div>
             </div>
         </div>
@@ -123,40 +119,6 @@
     </div>
 </div>
 
-<!-- Upcoming expenses (only shown if there are some) -->
-{% if upcoming_expenses %}
-<div class="card mb-4">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <span><i class="fas fa-clock"></i> Upcoming Expenses</span>
-        <span class="text-muted fw-normal">total: <strong class="text-dark">{{ upcoming_total|money }}</strong></span>
-    </div>
-    <div class="card-body">
-        <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Category</th>
-                        <th>Description</th>
-                        <th class="text-end">Amount</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for expense in upcoming_expenses %}
-                    <tr>
-                        <td class="text-nowrap">{{ expense.date }}</td>
-                        <td><span class="badge badge-category">{{ expense.category }}</span></td>
-                        <td>{{ expense.description }} <span class="badge badge-upcoming"><i class="fas fa-clock"></i> Upcoming</span></td>
-                        <td class="text-end text-nowrap">{{ expense.amount|money }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div>
-{% endif %}
-
 <!-- Recent expenses -->
 <div class="card mb-4">
     <div class="card-header d-flex justify-content-between align-items-center">
@@ -192,11 +154,9 @@
         {% else %}
         <div class="text-center text-muted py-3">
             <i class="fas fa-receipt fs-1 mb-2"></i>
-            {% if upcoming_expenses %}
-            <p>No expenses up to today yet, only upcoming ones.</p>
-            {% else %}
+
             <p>You have not added any expenses yet.</p>
-            {% endif %}
+
             <a href="{% url 'add_expense' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Expense</a>
         </div>
         {% endif %}

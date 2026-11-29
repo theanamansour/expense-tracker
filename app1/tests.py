@@ -264,34 +264,23 @@ class DashboardAndFilterTests(TestCase):
         self.assertContains(response, '$1,500.00')
         self.assertContains(response, '$1,645.75')
 
-    def test_upcoming_expenses(self):
-        next_week = self.today + datetime.timedelta(days=7)
-        Expense.objects.create(user=self.user, amount=Decimal('450.00'), category='Bills', description='Rent', date=next_week)
-
-        # not counted in the dashboard totals, but listed as upcoming
-        response = self.client.get('/')
-        self.assertEqual(response.context['month_total'], Decimal('40.25'))
-        self.assertEqual(response.context['all_time_total'], Decimal('145.75'))
-        self.assertEqual(response.context['upcoming_total'], Decimal('450.00'))
-        self.assertEqual([e.description for e in response.context['upcoming_expenses']], ['Rent'])
-        self.assertNotIn('Rent', [e.description for e in response.context['recent_expenses']])
-        self.assertContains(response, 'Upcoming')
-
-        # listed in the history with an Upcoming tag, and kept out of the "total spent"
-        response = self.client.get('/expense_history/')
-        self.assertContains(response, 'Rent <span class="badge badge-upcoming">')
-        self.assertEqual(response.context['total'], Decimal('145.75'))
-        self.assertEqual(response.context['upcoming_total'], Decimal('450.00'))
-
-        response = self.client.get('/profile/')
-        self.assertEqual(response.context['total_spent'], Decimal('145.75'))
-        self.assertEqual(response.context['upcoming_total'], Decimal('450.00'))
-
-    def test_expense_dated_today_is_not_upcoming(self):
-        expense = Expense.objects.get(description='Lunch')
-        self.assertFalse(expense.is_upcoming)
-        expense.date = self.today + datetime.timedelta(days=1)
-        self.assertTrue(expense.is_upcoming)
+    def test_future_dates_are_rejected_on_add_and_edit(self):
+        from django.utils import timezone
+        today = timezone.localdate()
+        payload = {'amount': '20.00', 'category': 'Food', 'description': 'Lunch', 'date': (today + datetime.timedelta(days=1)).isoformat()}
+        before = Expense.objects.filter(user=self.user).count()
+        response = self.client.post('/add_expense/', payload)
+        self.assertContains(response, 'Expense dates cannot be in the future.')
+        self.assertEqual(Expense.objects.filter(user=self.user).count(), before)
+        payload['date'] = today.isoformat()
+        self.client.post('/add_expense/', payload)
+        expense = Expense.objects.filter(user=self.user, description='Lunch').latest('id')
+        payload['date'] = (today + datetime.timedelta(days=1)).isoformat()
+        response = self.client.post(f'/edit_expense/{expense.pk}/', payload)
+        self.assertContains(response, 'Expense dates cannot be in the future.')
+        expense.refresh_from_db()
+        self.assertEqual(expense.date, today)
+        self.assertContains(self.client.get('/add_expense/'), 'max="' + today.isoformat() + '"')
 
     def test_combined_filters(self):
         filters = {'category': 'Food', 'start_date': self.today.replace(day=1), 'min_amount': '10'}

@@ -1,4 +1,5 @@
 from django import forms
+from django.utils import timezone
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
 from django.forms import ModelForm
@@ -75,6 +76,7 @@ class ExpenseForm(ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields['date'].widget.attrs['max'] = timezone.localdate().isoformat()
         # friendlier first option than Django's "---------"
         self.fields['category'].choices = [('', 'Choose a category')] + Expense.CATEGORY_CHOICES
 

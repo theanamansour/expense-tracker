@@ -62,9 +62,7 @@
         {% if expenses %}
         <span class="text-muted fw-normal">
             {{ expenses|length }} expense(s), total spent: <strong class="text-dark">{{ total|money }}</strong>
-            {% if upcoming_total %}
-                + <strong class="text-dark">{{ upcoming_total|money }}</strong> upcoming
-            {% endif %}
+
         </span>
         {% endif %}
     </div>
@@ -86,7 +84,7 @@
                     <tr>
                         <td class="text-nowrap">{{ expense.date }}</td>
                         <td><span class="badge badge-category">{{ expense.category }}</span></td>
-                        <td>{{ expense.description }}{% if expense.is_upcoming %} <span class="badge badge-upcoming"><i class="fas fa-clock"></i> Upcoming</span>{% endif %}</td>
+                        <td>{{ expense.description }}</td>
                         <td class="text-end text-nowrap">{{ expense.amount|money }}</td>
                         <td class="text-end text-nowrap">
                             <a href="{% url 'edit_expense' expense.id %}" class="btn btn-sm btn-outline-primary">

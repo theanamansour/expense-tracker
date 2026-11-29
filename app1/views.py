@@ -1,4 +1,4 @@
-import datetime
+from django.utils import timezone
 
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
@@ -92,22 +92,18 @@ def logout_user(request):
 
 @login_required
 def profile(request):
-    today = datetime.date.today()
+    today = timezone.localdate()
     expenses = Expense.objects.filter(user=request.user)
     return render(request, 'profile.html', {
         'expense_count': expenses.count(),
-        'total_spent': get_total(expenses.filter(date__lte=today)),
-        'upcoming_total': get_total(expenses.filter(date__gt=today)),
+        'total_spent': get_total(expenses),
     })
 
 
 @login_required
 def dashboard(request):
-    today = datetime.date.today()
-    all_expenses = Expense.objects.filter(user=request.user)
-    # expenses dated after today are "upcoming": they are not counted in the totals until their date comes
-    expenses = all_expenses.filter(date__lte=today)
-    upcoming = all_expenses.filter(date__gt=today)
+    today = timezone.localdate()
+    expenses = Expense.objects.filter(user=request.user)
     this_month = expenses.filter(date__year=today.year, date__month=today.month)
 
     category_totals = []
@@ -131,9 +127,6 @@ def dashboard(request):
         'category_totals': category_totals,
         'recent_expenses': recent_expenses,
         'monthly_summary': monthly_summary,
-        'upcoming_expenses': upcoming.order_by('date', 'id'),
-        'upcoming_total': get_total(upcoming),
-        'month_upcoming_total': get_total(upcoming.filter(date__year=today.year, date__month=today.month)),
     })
 
 
@@ -178,12 +171,11 @@ def expense_history(request):
         expenses = expenses.none()
 
     expenses = expenses.order_by('-date', '-id')
-    today = datetime.date.today()
+    today = timezone.localdate()
     return render(request, 'expense_history.html', {
         'form': form,
         'expenses': expenses,
-        'total': get_total(expenses.filter(date__lte=today)),
-        'upcoming_total': get_total(expenses.filter(date__gt=today)),
+        'total': get_total(expenses),
     })
 
 

@@ -49,12 +49,7 @@
                         <th>Total Spent</th>
                         <td>{{ total_spent|money }}</td>
                     </tr>
-                    {% if upcoming_total %}
-                    <tr>
-                        <th>Upcoming</th>
-                        <td>{{ upcoming_total|money }} <span class="text-muted small">(not counted until the date comes)</span></td>
-                    </tr>
-                    {% endif %}
+
                 </table>
             </div>
         </div>

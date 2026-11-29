@@ -46,10 +46,9 @@ The server checks everything again when the form is sent, so invalid data can ne
 - The **description example changes with the category**: Food → "e.g. Lunch", Bills → "e.g. Rent", Shopping → "e.g. Clothes", Transport → "e.g. Taxi to campus", Entertainment → "e.g. Cinema tickets", Other / none → "e.g. Gift".
 - Clear error messages, e.g. "Please enter an amount.", "Please choose a category.", "The amount must be more than 0.", "Use at most 2 decimal places, e.g. 12.50".
 
-### Upcoming expenses
-An expense dated **after today** is "upcoming":
-- It gets a yellow **Upcoming** tag in the lists.
-- It is **not counted in the totals** until its date arrives. The dashboard lists upcoming expenses in their own section and shows a small "+ $X upcoming" line under the totals.
+### Expense dates
+
+Only today and past dates are accepted. Future dates are blocked in the date picker and validated by the server.
 
 ---
 
@@ -98,7 +97,7 @@ python manage.py test
 - Dashboard totals, category totals, recent expenses and monthly summary
 - Every filter on its own and combined, plus invalid filters
 - The live register checks (username, email, password rules)
-- Upcoming expenses being kept out of the totals
+- Future expense dates being rejected
 
 ---
 

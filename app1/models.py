@@ -1,4 +1,5 @@
-import datetime
+from django.utils import timezone
+from .validators import validate_expense_date
 from decimal import Decimal
 
 from django.contrib.auth.models import User
@@ -22,12 +23,7 @@ class Expense(models.Model):
     amount = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal('0.01'))])
     category = models.CharField(max_length=20, choices=CATEGORY_CHOICES)
     description = models.CharField(max_length=200)
-    date = models.DateField(default=datetime.date.today)
-
-    @property
-    def is_upcoming(self):
-        # an expense with a date after today has not been paid yet
-        return self.date > datetime.date.today()
+    date = models.DateField(default=timezone.localdate, validators=[validate_expense_date])
 
     def __str__(self):
         return self.description + ' (' + str(self.amount) + ')'
